@@ -43,7 +43,7 @@ jobs:
           cat e2e/stand-in.js runner.js > patched.js
           docker cp patched.js "budibase:$runner"
           docker exec -u 0 budibase chmod a+r "$runner"
-          node e2e/run.mjs "$(ls dist/*.tar.gz)" stand-in
+          node e2e/run.mjs "$(ls dist/*.tar.gz)" standin
       - if: failure()
         run: docker logs --tail 120 budibase
       - if: always()

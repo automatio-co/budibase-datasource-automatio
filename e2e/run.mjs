@@ -1,4 +1,4 @@
-// Installs the plugin in a real Budibase and uses it. Usage: node run.mjs <plugin.tar.gz | GitHub or npm address> <stand-in | live>
+// Installs the plugin in a real Budibase and uses it. Usage: node run.mjs <plugin.tar.gz | GitHub or npm address> <standin | live | blocked>
 import assert from "node:assert/strict"
 import { readFile } from "node:fs/promises"
 import { chromium } from "playwright"
@@ -45,6 +45,12 @@ if (api === "live") {
   assert.equal(refused.connected, false)
   assert.match(refused.error, /invalid API key/i)
   console.log("ok: the real API answered inside Budibase:", refused.error.slice(0, 80))
+  process.exit()
+}
+if (api === "blocked") {
+  // Budibase 4.6.0: the plugin installs, but its process may not open a connection.
+  assert.deepEqual(await verify("made-up-key"), { connected: false, error: "No answer from Automatio. Try again later." })
+  console.log("ok: installed, and as expected the plugin cannot reach any server")
   process.exit()
 }
 assert.deepEqual(await verify("another-key"), { connected: false, error: "Invalid API key" })

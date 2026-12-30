@@ -1,0 +1,27 @@
+name: Does Budibase give plugins a network?
+on:
+  workflow_dispatch:
+    inputs:
+      budibase: { description: "Budibase version", default: "v4.6.0" }
+permissions:
+  contents: read
+jobs:
+  network:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 26 }
+      - run: npm ci && npm run build
+      - name: Two lines of code, with the flags Budibase starts plugins with
+        env: { VERSION: "${{ inputs.budibase }}" }
+        run: |
+          bash e2e/start.sh "$VERSION"
+          docker cp e2e/network.js budibase:/tmp/network.js
+          docker exec budibase node --permission --allow-fs-read=/tmp/network.js /tmp/network.js
+          docker exec budibase node --permission --allow-net --allow-fs-read=/tmp/network.js /tmp/network.js
+      - name: The whole way, through Budibase itself
+        run: |
+          npm install --no-save playwright
+          node e2e/run.mjs "$(ls dist/*.tar.gz)" blocked
