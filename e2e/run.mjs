@@ -31,9 +31,14 @@ if (plugin.startsWith("https://")) {
   form.set("file", new Blob([await readFile(plugin)], { type: "application/gzip" }), "plugin.tar.gz")
   await call("POST", "/api/plugin/upload", form)
 }
-const app = new FormData()
-for (const [name, value] of Object.entries({ name: `Shop ${api}`, url: `/${api}`, useTemplate: "false" })) app.set(name, value)
-const { appId } = await call("POST", "/api/applications", app)
+// The free plan has room for one app, so a second run uses the first one's.
+let [app] = await call("GET", "/api/applications?status=all")
+if (!app) {
+  const form = new FormData()
+  for (const [name, value] of Object.entries({ name: "Shop", url: "/shop", useTemplate: "false" })) form.set(name, value)
+  app = await call("POST", "/api/applications", form)
+}
+const { appId } = app
 headers["x-budibase-app-id"] = appId
 
 const source = "budibase-datasource-automatio"
