@@ -22,10 +22,10 @@ It asks for an [API key](https://automatio.ai/integrations?tab=api-keys). Tick "
 
 | Query | You enter | You get |
 |---|---|---|
-| Search the web | What to search for, a country (optional) | Rows with `title`, `url`, `description` |
+| Search the web | What to search for, a country code such as `de` (optional) | Rows with `title`, `url`, `description` |
 | Read a page | An address | `url`, `title`, `content` |
 | Take a screenshot | An address, whole page or not | `screenshotUrl`, `expiresAt` |
-| Start a task | What the agent should do, an own key (optional) | `id`, `status` |
+| Start a task | The goal: what the agent should do. An own key (optional) | `id`, `status` |
 | Get a task | The `id` | `status`, `result`, `creditsSpent` |
 
 A task takes from ten seconds to many minutes, and Budibase stops a query after 15 seconds. So a task is two queries: "Start a task" returns at once, "Get a task" shows how far it is. `status` is `running`, `awaiting_input`, `completed`, `failed` or `cancelled`. `withheld` is `true` when Automatio does not hand the answer to this key.
