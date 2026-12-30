@@ -1,0 +1,51 @@
+name: Test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      budibase: { description: "Budibase version", default: "v4.5.0" }
+      plugin: { description: "Install from this GitHub or npm address instead of the build" }
+permissions:
+  contents: read
+jobs:
+  plugin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 26 }
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: npm test
+      - run: npm pack --pack-destination "$RUNNER_TEMP"
+      - uses: actions/upload-artifact@v4
+        with: { name: package, path: "${{ runner.temp }}/*.tgz" }
+      - uses: actions/upload-artifact@v4
+        with: { name: release, path: dist/*.tar.gz }
+      - name: A fresh Budibase
+        run: |
+          bash e2e/start.sh "${{ inputs.budibase || 'v4.5.0' }}"
+          docker cp e2e/network.js budibase:/tmp/network.js
+          docker exec budibase node --permission --allow-fs-read=/tmp/network.js /tmp/network.js
+          npm install --no-save playwright && npx playwright install --with-deps chromium-headless-shell
+      - name: The plugin reaches the real API
+        env: { PLUGIN: "${{ inputs.plugin }}" }
+        run: node e2e/run.mjs "${PLUGIN:-$(ls dist/*.tar.gz)}" live
+      - name: Every query, with made-up answers
+        run: |
+          runner=$(docker exec budibase find / -name pluginRunnerProcess.js -not -path '/proc/*' 2>/dev/null | head -1)
+          echo "runner: $runner"
+          docker cp "budibase:$runner" runner.js
+          cat e2e/stand-in.js runner.js > patched.js
+          docker cp patched.js "budibase:$runner"
+          docker exec -u 0 budibase chmod a+r "$runner"
+          node e2e/run.mjs "$(ls dist/*.tar.gz)" stand-in
+      - if: failure()
+        run: docker logs --tail 120 budibase
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: picture, path: budibase.png }

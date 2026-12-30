@@ -1,0 +1,59 @@
+{
+  "type": "datasource",
+  "metadata": {},
+  "schema": {
+    "docs": "https://github.com/automatio-co/budibase-datasource-automatio#readme",
+    "friendlyName": "Automatio",
+    "type": "API",
+    "description": "Give an AI agent a task, search the web, read a page or take a screenshot.",
+    "features": { "connection": true },
+    "datasource": {
+      "apiKey": { "type": "password", "required": true, "display": "API key" }
+    },
+    "query": {
+      "search": {
+        "type": "fields",
+        "displayName": "Search the web",
+        "readable": true,
+        "fields": {
+          "query": { "type": "string", "required": true, "display": "Search for" },
+          "country": { "type": "string", "required": false, "display": "Country (two letters, optional)" }
+        }
+      },
+      "readPage": {
+        "type": "fields",
+        "displayName": "Read a page",
+        "readable": true,
+        "fields": {
+          "url": { "type": "string", "required": true, "display": "Address of the page" }
+        }
+      },
+      "screenshot": {
+        "type": "fields",
+        "displayName": "Take a screenshot",
+        "readable": true,
+        "fields": {
+          "url": { "type": "string", "required": true, "display": "Address of the page" },
+          "fullPage": { "type": "boolean", "required": false, "display": "The whole page" }
+        }
+      },
+      "startTask": {
+        "type": "fields",
+        "displayName": "Start a task",
+        "readable": false,
+        "fields": {
+          "goal": { "type": "string", "required": true, "display": "What the agent should do" },
+          "idempotencyKey": { "type": "string", "required": false, "display": "Own key (optional, the same key never starts a second task)" }
+        }
+      },
+      "getTask": {
+        "type": "fields",
+        "displayName": "Get a task",
+        "readable": true,
+        "fields": {
+          "id": { "type": "string", "required": true, "display": "Id of the task" }
+        }
+      }
+    }
+  }
+}
